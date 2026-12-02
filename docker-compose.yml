@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  resortslite:
+    image: resortslite:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_PORT=${APP_PORT:-8080}
+      - DB_HOST=${DB_HOST:?set DB_HOST}
+      - DB_USER=${DB_USER:?set DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD}
+      - REDIS_HOST=${REDIS_HOST:?set REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - PAYMENT_API_ENDPOINT=${PAYMENT_API_ENDPOINT:-http://payment-svc.default.svc.cluster.local:9090/payments/charge}
+      - INVENTORY_API_ENDPOINT=${INVENTORY_API_ENDPOINT:-http://inventory-svc.default.svc.cluster.local:8081/rooms}
+      - NOTIFICATION_API_ENDPOINT=${NOTIFICATION_API_ENDPOINT:-http://notify.default.svc.cluster.local:7070/send}
+      - REPORT_BASE_PATH=${REPORT_BASE_PATH:-/app/config/reports}
+      - BACKUP_PATH=${BACKUP_PATH:-/app/config/backups}
+      - SPRING_PROFILES_ACTIVE=prod
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
