@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: withblocker
+  namespace: withblocker
+  labels:
+    app: withblocker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: withblocker
+  template:
+    metadata:
+      labels:
+        app: withblocker
+    spec:
+      containers:
+        - name: withblocker
+          image: "{{IMAGE_URI}}"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: withblocker-config
+          env:
+            - name: APP_PAYMENT_ENDPOINT
+              value: "{{APP_PAYMENT_ENDPOINT}}"
+            - name: APP_INVENTORY_ENDPOINT
+              value: "{{APP_INVENTORY_ENDPOINT}}"
+            - name: APP_NOTIFICATION_ENDPOINT
+              value: "{{APP_NOTIFICATION_ENDPOINT}}"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          volumeMounts:
+            - name: reports
+              mountPath: /app/reports
+            - name: backups
+              mountPath: /app/backups
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 45
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: reports
+          emptyDir: {}
+        - name: backups
+          emptyDir: {}

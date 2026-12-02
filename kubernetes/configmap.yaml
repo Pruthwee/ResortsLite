@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: withblocker-config
+  namespace: withblocker
+  labels:
+    app: withblocker
+data:
+  REPORT_PATH: "/app/reports"
+  BACKUP_PATH: "/app/backups"
+  SPRING_PROFILES_ACTIVE: "prod"
