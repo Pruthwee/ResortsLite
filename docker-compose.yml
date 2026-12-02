@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  resortslite:
+    image: resortslite:1.0.0
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - REPORT_PATH=${REPORT_PATH:-/app/reports}
+      - BACKUP_PATH=${BACKUP_PATH:-/app/backups}
+      - DB_HOST=${DB_HOST:?set DB_HOST}
+      - DB_USER=${DB_USER:?set DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD}
+      - PAYMENT_API_ENDPOINT=${PAYMENT_API_ENDPOINT:?set PAYMENT_API_ENDPOINT}
+      - INVENTORY_API_ENDPOINT=${INVENTORY_API_ENDPOINT:?set INVENTORY_API_ENDPOINT}
+      - NOTIFICATION_API_ENDPOINT=${NOTIFICATION_API_ENDPOINT:?set NOTIFICATION_API_ENDPOINT}
+    volumes:
+      - ./reports:/app/reports
+      - ./backups:/app/backups
+      - ./logs:/app/logs
