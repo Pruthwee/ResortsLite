@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-contblockers
+  namespace: java-contblockers
+  labels:
+    app: java-contblockers
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: java-contblockers
+  template:
+    metadata:
+      labels:
+        app: java-contblockers
+    spec:
+      containers:
+        - name: java-contblockers
+          image: "{{IMAGE_URI}}"
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "{{SPRING_PROFILES_ACTIVE}}"
+            - name: REPORT_PATH
+              value: "/app/reports"
+            - name: BACKUP_PATH
+              value: "/app/backups"
+            - name: APP_PAYMENT_ENDPOINT
+              value: "{{APP_PAYMENT_ENDPOINT}}"
+            - name: APP_INVENTORY_ENDPOINT
+              value: "{{APP_INVENTORY_ENDPOINT}}"
+            - name: APP_NOTIFICATION_ENDPOINT
+              value: "{{APP_NOTIFICATION_ENDPOINT}}"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          volumeMounts:
+            - name: reports-volume
+              mountPath: /app/reports
+            - name: backups-volume
+              mountPath: /app/backups
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: reports-volume
+          emptyDir: {}
+        - name: backups-volume
+          emptyDir: {}
